@@ -54,21 +54,40 @@ dialog{background:linear-gradient(150deg,#372668,#121334);max-height:88dvh;overs
 dialog h2{margin:0;font-size:26px}dialog button{padding:0 14px}#options{display:grid;grid-template-columns:1fr 1fr;margin:10px 0}#options button{font-size:13px;padding:4px;background:#ffffff10}
 @media(max-height:740px){body{--w:min(96vw,var(--h) - 237px)}main{gap:5px}section{padding:3px}strong{font-size:20px}#info{height:25px}nav{padding:1px}}
 @media(orientation:landscape) and (max-height:660px){body{--w:min(46vw,var(--h) - 12px)}main{width:auto;grid-template-columns:min(44vw,360px) var(--w);column-gap:3vw;align-content:center;grid-template-rows:repeat(5,auto);align-items:center}article{grid-column:2;grid-row:1/6;width:var(--w)}header,nav,section,#info,footer{grid-column:1}nav button{font-size:11px}h1{font-size:22px}}
+[hidden]{display:none!important}
+#home{position:fixed;inset:0;overflow:auto;padding:calc(22px + env(safe-area-inset-top)) 4vw 32px;text-align:center;background:radial-gradient(ellipse at 50% 20%,#823ef444,transparent 58%)}
+.crest svg{width:53px;transform:rotate(-19deg);filter:drop-shadow(0 6px 15px #838aff99)}
+.crest svg:nth-child(2){width:82px;transform:translateY(-5px)}
+.crest svg:last-child{transform:rotate(19deg)}
+#home h1{font-size:clamp(42px,8vw,72px);line-height:1;letter-spacing:-3px;margin:0 0 15px;text-shadow:0 4px #6240bb,0 8px #2c1469,0 0 33px #998aff}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:auto;text-align:left}
+#cards h3,.continue{grid-column:1/-1}
+#cards h3{margin:12px 0 0;text-transform:uppercase;letter-spacing:4px;font-size:12px;color:#d4cbff}
+#cards button{display:flex;align-items:center;text-align:left;gap:12px;font-size:17px;color:white;border-radius:20px;padding:16px 13px;background:linear-gradient(112deg,color-mix(in srgb,var(--t) 22%,#251e50),#161334ed);border:1px solid #ffffff36;box-shadow:inset 0 1px #fff2,0 5px 12px #08032055;transition:.18s}
+#cards button:hover{border-color:var(--t);translate:0 -2px}
+#cards svg{width:44px;flex:none;filter:drop-shadow(0 3px 6px #0005)}
+#cards small{display:block;color:#dbdaf7;font:500 13px/1.35 system-ui;margin-top:3px}
+#cards span{margin-left:auto;color:var(--t);font-size:24px}
+#cards .continue{background:linear-gradient(110deg,#7043da,#284bb2)}
+i.ice{pointer-events:none;z-index:3;border:2px solid #acfaff;box-shadow:inset 0 0 12px #7ceeff;background:linear-gradient(130deg,#dfffffcc,transparent 34%,#9eefff40 63%,#fff9 64%,transparent 71%,#90faffaa)}
+#bar{position:absolute;bottom:0;left:0;width:100%;height:5px;background:#51ffff;transform-origin:left;box-shadow:0 0 12px cyan}
+article{position:relative}
+@media(max-width:760px){#cards{grid-template-columns:1fr;gap:7px;max-width:470px}#cards button{padding:9px 14px;font-size:16px}#cards svg{width:37px}.crest svg{width:35px}.crest svg:nth-child(2){width:55px}}
 </style>
 <canvas></canvas>
 
-<main><header><h1><span>✦</span> PRISM <span>POP</span></h1><button id="pause" aria-label="Pauze en instellingen">Ⅱ</button><button hidden id="music" aria-label="Muziek">♫</button><button hidden id="sound" aria-label="Geluid"></button><button id="help">?</button></header>
+<div id="home"></div><main hidden><header><h1><span>✦</span> PRISM <span>POP</span></h1><button id="pause" aria-label="Pauze en instellingen">Ⅱ</button><button hidden id="music" aria-label="Muziek">♫</button><button hidden id="sound" aria-label="Geluid"></button><button id="help">?</button></header>
 <nav><button>Klassiek</button><button>Doelen</button><button>Blitz</button><button>Zen</button><button>Avontuur</button></nav>
 <section><div>Score<strong id="score"></strong></div><div>Combo<strong id="combo"></strong></div><div>Record<strong id="best"></strong></div></section>
-<div id="info"></div><article><div id="board"></div><div id="toast"></div></article>
+<div id="info"></div><article><div id="board"></div><div id="toast"></div><div hidden id="bar"></div></article>
 <footer><button id="hint">✧ &nbsp; Hint</button><button id="charge"></button><button id="restart">↻ &nbsp; Opnieuw</button></footer></main>
 <dialog id="modal"><h2></h2><p></p><button></button><button></button><div id="options"></div></dialog>
 <script>
-const $=s=>document.querySelector(s),board=$('#board'),tabs=[...document.querySelectorAll('nav button')],modal=$('dialog'),rand=n=>Math.floor(Math.random()*n),X=i=>i%8,Y=i=>i>>3,wait=t=>new Promise(r=>setTimeout(r,t)),colors=['#00ceff','#ff3664','#ffbf14','#24ed92','#ac59ff','#ff7928']
+const $=s=>document.querySelector(s),board=$('#board'),tabs=[...document.querySelectorAll('nav button')],modal=$('dialog'),rand=n=>Math.floor(Math.random()*n),X=i=>i%8,Y=i=>i>>3,wait=t=>new Promise(r=>setTimeout(r,t)),colors=['#00ceff','#ff169d','#ffea00','#24ed92','#ac59ff','#ff6500']
 const shapes=[[[20,18],[80,18],[98,40],[50,94],[2,40]],[[50,5],[95,50],[50,95],[5,50]],Array.from({length:10},(_,i)=>[50+Math.sin(.62832*i)*(i%2?25:47),51-Math.cos(.62832*i)*(i%2?25:47)]),[[11,29],[50,6],[89,29],[89,71],[50,94],[11,71]],[[23,11],[77,11],[89,23],[89,77],[77,89],[23,89],[11,77],[11,23]],[[50,9],[95,85],[5,85]]]
 const gems=shapes.map((a,k)=>{
-const c=colors[k],h=[192,348,43,153,272,21][k],inner=a.map(([x,y])=>[50+(x-50)*.65,46+(y-50)*.64])
-let src='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="a" x2=".28" y2="1"><stop stop-color="white"/><stop offset=".23" stop-color="hsl('+h+',100%,75%)"/><stop offset=".56" stop-color="'+c+'"/><stop offset=".88" stop-color="hsl('+(h-18)+',95%,42%)"/><stop offset="1" stop-color="'+c+'"/></linearGradient></defs><polygon points="'+a.join(' ')+'" fill="url(#a)" stroke="url(#a)" stroke-width="4" stroke-linejoin="round"/>'
+const c=colors[k],h=[192,323,56,153,272,21][k],inner=a.map(([x,y])=>[50+(x-50)*.65,46+(y-50)*.64])
+let src='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="a" x2=".28" y2="1"><stop stop-color="white"/><stop offset=".23" stop-color="hsl('+h+',100%,75%)"/><stop offset=".56" stop-color="'+c+'"/><stop offset=".88" stop-color="hsl('+(k==2?h-5:k==5?h-7:h-18)+',95%,42%)"/><stop offset="1" stop-color="'+c+'"/></linearGradient></defs><polygon points="'+a.join(' ')+'" fill="url(#a)" stroke="url(#a)" stroke-width="4" stroke-linejoin="round"/>'
 a.forEach((v,i)=>{let j=(i+1)%a.length,m=[(v[0]+a[j][0])/2,(v[1]+a[j][1])/2]
 src+='<polygon points="'+[v,inner[i],inner[j],a[j]].join(' ')+'" fill="'+(m[1]<40?'#fff':'#26005b')+'" opacity="'+(.15+i%3*.15)+'"/><polygon points="'+[m,inner[i],inner[j]].join(' ')+'" fill="#fff" opacity="'+(.11+i%2*.29)+'"/>'})
 src+='<polygon points="'+inner.join(' ')+'" fill="url(#a)" stroke="#fffa" stroke-width="1.5"/><ellipse cx="42" cy="'+[35,34,40,32,31,43][k]+'" rx="11" ry="3" transform="rotate(-12 42 35)" fill="white" opacity=".8"/></svg>'
@@ -119,8 +138,8 @@ a.push(i)
 }}
 return out}
 function flip(a,b){[B[a],B[b]]=[B[b],B[a]]}
-function possible(){for(let i=0;i<64;i++)for(let j of [i+1,i+8]){
-if(j>=64||j==i+1&&!X(j)||B[i].k==B[j].k)continue
+function possible(){for(let i=0;i<64;i++)for(let j of (mode>=6?Array.from({length:63-i},(_,n)=>i+n+1):[i+1,i+8])){
+if(ice.has(i)||ice.has(j)||j>=64||mode<6&&j==i+1&&!X(j)||B[i].k==B[j].k)continue
 flip(i,j);let ok=runs().length;flip(i,j);if(ok)return [i,j]
 }}
 function place(e,i){e.style.left=X(i)*12.5+'%';e.style.top=Y(i)*12.5+'%'}
@@ -142,12 +161,12 @@ let q=$('#charge');q.style.setProperty('--q',energy*2+'%');q.classList.toggle('r
 
 if(points>record){record=points;try{localStorage.setItem('prism'+mode,record)}catch{}}
 $('#score').textContent=points.toLocaleString('nl');$('#best').textContent=record.toLocaleString('nl');$('#combo').textContent='×'+(chain||1)
-$('#info').innerHTML=['Speel tot er geen zetten meer zijn',goals.map(([k,a,b])=>art(k)+'<b>'+(a>=b?'✓':a+' / '+b)+'</b>').join(''),deadline?'Nog '+Math.max(0,Math.ceil((deadline-Date.now())/1000))+' s':'60 s · De klok start bij je eerste wissel','Eindeloos spelen · Automatisch schudden','Level '+stage+' · '+left+' zetten · '+points.toLocaleString('nl')+' / '+(850+stage*200).toLocaleString('nl')][mode]}
+$('#info').innerHTML=['Speel tot er geen zetten meer zijn',goals.map(([k,a,b])=>art(k)+'<b>'+(a>=b?'✓':a+' / '+b)+'</b>').join(''),deadline?'Nog '+Math.max(0,Math.ceil((deadline-Date.now())/1000))+' s':'60 s · De klok start bij je eerste wissel','Eindeloos spelen · Automatisch schudden','Level '+stage+' · '+left+' zetten · '+points.toLocaleString('nl')+' / '+(850+stage*200).toLocaleString('nl'), 'Sleep door het bord · 8 s per route','Wissel twee stenen op het hele bord',broken+' / 16 ijs · '+left+' zetten · rij over '+(4-(18-left)%4)][mode]}
 function start(m){cancelDrag();
-save("game",null);paused=0;energy=0;armed=false;left=20;last=Date.now();mode=m;busy=over=false;points=chain=record=deadline=0;sel=drag=null
+save("game",null);paused=0;energy=0;armed=false;ice.clear();broken=0;left=m===7?18:20;$('#current').textContent=names[m];last=Date.now();mode=m;busy=over=false;points=chain=record=deadline=0;sel=drag=null
 try{record=+localStorage.getItem('prism'+m)||0}catch{}
 let pool=[0,1,2,3,4,5];goals=[12,16,20].map(n=>[pool.splice(rand(pool.length),1)[0],0,n])
-tabs.forEach((e,i)=>e.classList.toggle('active',i==m));fresh();hud()}
+tabs.forEach((e,i)=>e.classList.toggle('active',i==m));fresh();if(m===7){freeze(2);freeze(5);for(let i of [10,51]){B[i].e.remove();B[i]=tile(i,B[i].k,3)}move=possible();if(!move)return start(m)}hud()}
 function popup(title,msg,label,fn,back='Terug'){
 cancelDrag();$('#options').replaceChildren()
 if(deadline){paused=Math.max(1,deadline-Date.now());deadline=0}
@@ -159,10 +178,10 @@ popup(title,points.toLocaleString('nl')+' punten · Record '+record.toLocaleStri
 function expired(){return deadline&&Date.now()>=deadline}
 setInterval(()=>{if(deadline&&!over){hud();if(expired()&&!busy)end('Tijd voorbij')}},100)
 function change(m){if(busy)return;cancelDrag();if(!points&&!deadline&&!paused||over){modal.close();return start(m)}
-popup('Nieuw spel?', 'Je huidige potje stopt. Je record blijft bewaard.','Start '+tabs[m].textContent,()=>start(m))}
+popup('Nieuw spel?', 'Je huidige potje stopt. Je record blijft bewaard.','Start '+names[m],()=>start(m))}
 tabs.forEach((e,i)=>e.onclick=()=>change(i))
 $('#restart').onclick=()=>change(mode)
-$('#help').onclick=()=>{if(!busy)popup('Zo speel je','Sleep of tik twee buren aan. Maak minstens drie gelijke stenen op een rij. Vier geeft een lijnsteen, vijf of een T of L geeft een bom. Combineer de speciale steen met zijn kleur om een lijn of een vlak van 3 × 3 te wissen. Elke volgende kettingreactie verhoogt de vermenigvuldiger. Na 50 stenen kun je met Kleurkracht alle stenen van één kleur wissen. In Avontuur haal je het doel in 20 zetten. Blitz pauzeert via het menu.','Begrepen',()=>{},'')}
+$('#help').onclick=()=>{if(!busy)popup('Zo speel je',(rules[mode-5]||'Sleep of tik twee buren aan. Maak minstens drie gelijke stenen op een rij.')+' Vier geeft een lijnsteen, vijf of een T of L geeft een bom. Combineer de speciale steen met zijn kleur om een lijn of een vlak van 3 × 3 te wissen. Elke volgende kettingreactie verhoogt de vermenigvuldiger. Na 50 stenen kun je met Kleurkracht alle stenen van één kleur wissen. In Avontuur haal je het doel in 20 zetten. Blitz pauzeert via het menu.','Begrepen',()=>{},'')}
 function clear(){sel=null;board.querySelectorAll('.sel,.hint').forEach(e=>e.classList.remove('sel','hint'))}
 $('#hint').onclick=()=>{if(!busy&&!over){armed=false;hud();clear();move.forEach(i=>B[i].e.classList.add('hint'))}}
 function slide(a,b){flip(a,b);for(let [i,j] of [[a,b],[b,a]]){let e=B[i].e;place(e,i);e.animate([{transform:'translate('+(X(j)-X(i))*100+'%,'+(Y(j)-Y(i))*100+'%)'},{transform:'none'}],{duration:145,easing:'ease-in-out'})}}
@@ -184,6 +203,19 @@ let dx=Math.abs(X(j)-X(i)),dy=Math.abs(Y(j)-Y(i))
 if(p==1&&!dy||p==2&&!dx||p==3&&dx<=1&&dy<=1)hit.add(j)}}
 return {hit,special}}
 function refill(){
+if(mode===7){
+for(let x=0;x<8;x++){
+let free=[]
+for(let i=x+56;i>=0;i-=8)if(!ice.has(i))free.push(i)
+let dest=0
+for(let i of free)if(B[i]){
+let to=free[dest++]
+if(to!==i){B[to]=B[i];B[i]=null;place(B[to].e,to);fall(B[to].e,(to-i)/8)}
+}
+for(let i of free.slice(dest)){B[i]=tile(i);fall(B[i].e,free.length-dest)}
+}
+return
+}
 for(let x=0;x<8;x++){
 let to=x+56
 for(let i=to;i>=0;i-=8)if(B[i]){
@@ -191,19 +223,19 @@ if(i!=to){B[to]=B[i];B[i]=null;place(B[to].e,to);fall(B[to].e,(to-i)/8)}to-=8}
 let n=Y(to)+1
 for(;to>=0;to-=8){B[to]=tile(to);fall(B[to].e,n)}
 }}
-async function play(a,b,blast=false){
+async function play(a,b,blast=false,route=false){
 if(busy||over||expired())return
 clear();busy=true;chain=0;if(mode==2&&!deadline)deadline=Date.now()+60000;hud()
 let lines
 if(blast){energy=0;armed=false;lines=[B.map((v,i)=>v.k==B[a].k?i:-1).filter(i=>i>=0)];tone(880,.4);hud()}
-else{tone(395,.09);slide(a,b);await wait(150);lines=runs();if(lines.length&&mode==4)left--}
-if(!lines.length){slide(a,b);tone(165,.15);await wait(155)}
+else if(route){lines=runs();if(!lines.length)toast("Geen combinatie")}else{tone(395,.09);slide(a,b);await wait(150);lines=runs();if(lines.length&&(mode==4||mode==7))left--}
+let valid=lines.length&&!blast;if(!route&&!lines.length){slide(a,b);tone(165,.15);await wait(155)}
 while(lines.length){
-let {hit,special}=plan(lines,chain?[]:[b,a]),big=[...hit].some(i=>B[i].p),gain=hit.size*10*++chain
+let {hit,special}=plan(lines,chain?[]:[b,a]),big=[...hit].some(i=>B[i].p),gain=hit.size*10*(chain+=mode===5?lines.filter((l,n)=>!lines.slice(0,n).some(q=>q.some(i=>l.includes(i)))).length:1)
 if(blast&&chain===1)special.clear()
 energy=Math.min(50,energy+hit.size);points+=gain
 if(chain>1&&!soft)$('#combo').animate([{transform:'scale(1.55)'},{transform:'scale(1)'}],420)
-for(let i of hit){burst(i,B[i]);for(let g of goals)if(g[0]==B[i].k)g[1]++}
+for(let i of hit){if(ice.delete(i))broken++;burst(i,B[i]);for(let g of goals)if(g[0]==B[i].k)g[1]++}
 hud()
 let f=523*2**(Math.min(10,chain-1)/6);tone(f);tone(f*1.5,.28,.04,.07);tone(big?75:124,.29,big?.18:.08)
 navigator.vibrate?.(big?[25,28,44]:12)
@@ -212,9 +244,16 @@ if(!soft)$('article').animate([0,1,-.8,.5,-.3,0].map(n=>({transform:'perspective
 let i=[...hit][0];fx(Math.max(2,Math.min(5,X(i)))+8*Math.max(1,Y(i)),'white-space:nowrap',[{transform:'translate(-40%,0) scale(.6)'},{transform:'translate(-40%,-50%) scale(1.2)',offset:.3},{transform:'translate(-40%,-140%)',opacity:0}],620,'+'+gain+(chain>1?'  Combo ×'+chain:''))
 await wait(185)
 for(let i of hit){let v=B[i];v.e.remove();B[i]=special.has(i)?tile(i,v.k,special.get(i)):null}
-refill();await wait(380);lines=runs()
+frost();refill();await wait(380);lines=runs()
 }
 busy=false;last=Date.now()
+if(mode===7){
+if(broken>=16)return end('IJs gebroken!')
+if(!left)return end('Zetten op')
+if(valid&&(18-left)%4===0){
+let rows=Array.from({length:8},(_,y)=>y).sort((a,b)=>[...ice].filter(i=>Y(i)==a).length-[...ice].filter(i=>Y(i)==b).length)
+freeze(rows[0]);toast('Nieuwe ijsrij!')
+}}
 if(mode==4&&points>=850+stage*200){save('stage',++stage);return end('Level gehaald!')}
 if(mode==4&&!left)return end('Zetten op')
 if(expired())return end('Tijd voorbij')
@@ -224,29 +263,29 @@ if(!move){
 if(!mode)return end('Geen zetten meer')
 
 for(let n=0;n<600&&!move;n++){for(let i=63;i;i--)flip(i,rand(i+1));if(!runs().length)move=possible()}
-if(!move)fresh();else B.forEach((v,i)=>{place(v.e,i);fall(v.e,4)})
+if(!move){fresh();frost()}else B.forEach((v,i)=>{place(v.e,i);fall(v.e,4)})
 fx(26,'white-space:nowrap',[{opacity:1},{opacity:0}],1100,'Geschud!')
 }snapshot();if(document.hidden&&!modal.open)menu()}
 function read(key){try{return JSON.parse(localStorage.getItem('pop3'+key))}catch{}}
 function save(key,v){try{localStorage.setItem('pop3'+key,JSON.stringify(v))}catch{}}
 let stage=read('stage')||1,energy=0,armed=false,left=0,soft=read('soft')??matchMedia('(prefers-reduced-motion: reduce)').matches,auto=read('auto')??false,last=Date.now(),paused=0
 function snapshot(){
-if(over)return save('game',null)
-if(!busy&&B)save('game',{mode,points,chain,energy,left,stage,goals,tiles:B.map(v=>[v.k,v.p]),time:paused||Math.max(0,deadline-Date.now())})
+if(!home.hidden||drag)return;if(over)return save('game',null)
+if(!busy&&B)save('game',{frozen:[...ice],broken,mode,points,chain,energy,left,stage,goals,tiles:B.map(v=>[v.k,v.p]),time:paused||Math.max(0,deadline-Date.now())})
 }
 function resume(){
 let v=read('game')
 if(!v||v.tiles?.length!=64)return start(0)
 start(v.mode);({points,chain,energy,left,stage,goals}=v)
-B.forEach(t=>t.e.remove());B=v.tiles.map(([k,p],i)=>tile(i,k,p));move=possible();hud()
+ice=new Set(v.frozen||[]);broken=v.broken||0;frost();B.forEach(t=>t.e.remove());B=v.tiles.map(([k,p],i)=>tile(i,k,p));move=possible();hud()
 if(v.time){paused=v.time;menu()}snapshot()
 }
 function toast(s){let e=$('#toast');e.textContent=s;e.getAnimations().forEach(a=>a.cancel());e.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],1450)}
-function cancelDrag(){if(drag){let e=B[drag.i].e;e.classList.remove('held');e.style.transform='';drag=null}}
+function cancelDrag(){if(drag&&drag.moved){finishRoute();return}if(drag){clearTimeout(clock);$("#bar").hidden=true;let e=B[drag.i].e;e.classList.remove('held');e.style.transform='';drag=null}}
 function menu(){
-if(over)return change(mode);
+if(busy)return;if(over)return lobby();
 cancelDrag()
-popup('Pauze',points.toLocaleString('nl')+' punten · '+tabs[mode].textContent,'Verder spelen',()=>{},'')
+popup('Pauze',points.toLocaleString('nl')+' punten · '+names[mode],'Verder spelen',()=>{},'')
 let o=$('#options')
 function option(label,fn){let e=document.createElement('button');e.textContent=label;e.onclick=fn;o.append(e)}
 function render(){o.replaceChildren()
@@ -260,10 +299,10 @@ render()}
 $('#pause').onclick=menu
 modal.onclose=()=>{if(!modal.open&&paused){deadline=Date.now()+paused;paused=0;last=Date.now()}}
 document.addEventListener('visibilitychange',()=>{
-if(document.hidden){snapshot();if(!over&&!modal.open)menu()}
+if(!home.hidden)return;if(document.hidden){cancelDrag();snapshot();if(!over&&!modal.open)menu()}
 else if(ac)unlock()})
 window.addEventListener('pagehide',snapshot)
-setInterval(()=>{if(auto&&!busy&&!over&&!armed&&!drag&&!modal.open&&sel==null&&Date.now()-last>8500){$('#hint').click();last=Date.now()}},900)
+setInterval(()=>{if(home.hidden&&auto&&!busy&&!over&&!armed&&!drag&&!modal.open&&sel==null&&Date.now()-last>8500){$('#hint').click();last=Date.now()}},900)
 $('#charge').onclick=()=>{
 if(busy||over)return
 clear();if(energy<50)return toast('Verzamel nog '+(50-energy)+' stenen')
@@ -272,18 +311,87 @@ board.onpointerdown=e=>{
 if(busy||over||!e.isPrimary||e.button||modal.open)return
 cancelDrag();unlock();last=Date.now()
 let r=board.getBoundingClientRect(),s=r.width/8,i=Math.floor((e.clientX-r.left)/s)+8*Math.floor((e.clientY-r.top)/s)
-if(!B[i])return
+if(!B[i])return;if(mode===7&&!armed&&ice.has(i))return toast("Maak een rij met dit ijsvak")
 board.setPointerCapture(e.pointerId);drag={i,x:e.clientX,y:e.clientY,s,id:e.pointerId}
+if(mode>=5){let u=(e.clientX-r.left)/s,v=(e.clientY-r.top)/s;Object.assign(drag,{rect:r,u,v,ox:u-X(i),oy:v-Y(i)});B[i].e.getAnimations().forEach(a=>a.cancel())}
 B[i].e.classList.add('held')}
 function adjacent(i,j){return j>=0&&j<64&&Math.abs(X(i)-X(j))+Math.abs(Y(i)-Y(j))==1}
 board.onpointermove=board.onpointerup=e=>{
 if(!drag||drag.id!=e.pointerId||busy||over)return
 let {i,x,y,s}=drag,dx=e.clientX-x,dy=e.clientY-y,hor=Math.abs(dx)>Math.abs(dy),a=hor?dx:dy,j=i+(hor?1:8)*Math.sign(a)
 if(armed){if(e.type=='pointerup'){cancelDrag();if(Math.abs(a)<s*.45)play(i,i,true)}return}
-if(Math.abs(a)>Math.max(9,s*.31)){cancelDrag();if(adjacent(i,j))play(i,j);return}
+if(mode>=5)return transport(e);if(Math.abs(a)>Math.max(9,s*.31)){cancelDrag();if(adjacent(i,j))play(i,j);return}
 if(e.type=='pointermove'){B[i].e.style.transform='translate'+(hor?'X':'Y')+'('+a+'px)';return}
 cancelDrag();if(sel!=null&&adjacent(sel,i))return play(sel,i)
 let same=sel==i;clear();if(!same){sel=i;B[i].e.classList.add('sel');tone(720,.09,.024)}}
 board.onpointercancel=board.onlostpointercapture=cancelDrag
-resume()
+const names=tabs.map(t=>t.textContent).concat('Prismaroute','Vrij wisselen','IJsbreker')
+const desc=['Zoek combinaties tot je vastloopt','Verzamel drie kleuren','Scoor zoveel mogelijk in 60 seconden','Speel eindeloos zonder tijdsdruk','Haal het leveldoel in 20 zetten','Sleep door meerdere vakjes in 8 seconden','Wissel twee stenen waar je maar wilt','Breek 16 ijsvakken in 18 zetten']
+const rules=['Sleep één steen door het veld, ook schuin. Elke steen op je pad schuift terug. Je hebt 8 seconden vanaf je eerste wissel. Laat los om alle rijen tegelijk te spelen. Maak meerdere groepen voor een hogere combo.','Sleep een steen naar een willekeurig ander vak of tik twee stenen aan. Maak een rij van drie of meer om de wissel te behouden.','Wissel twee vrije stenen op het hele bord. Maak een rij met een bevroren steen of raak hem met een explosie. Elke vierde geldige zet bevriest een nieuwe rij. De stenen met een witte stip zijn bommen. Combineer ze met hun kleur om negen vakken te raken.']
+let ice=new Set(), broken=0, home=$('#home'), clock=0
+function frost(){
+board.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('ice',ice.has(i)))
+}
+function freeze(y){
+for(let i=y*8;i<y*8+8;i++)ice.add(i)
+frost()
+}
+function lobby(){
+if(busy)return
+if(drag?.moved)return finishRoute();cancelDrag();if(deadline){paused=Math.max(1,deadline-Date.now());deadline=0}
+snapshot();$('main').hidden=true;home.hidden=false
+let v=read('game')
+home.innerHTML='<div class="crest">'+art(1)+art(0)+art(2)+'</div><h1>PRISM <span>POP</span></h1><div id="cards"></div>'
+let cards=$('#cards')
+function card(m,cont=false){
+let b=document.createElement('button'),k=[0,1,5,3,4,4,2,0][m]
+b.style.setProperty('--t',colors[k])
+b.innerHTML=art(k,m===7?3:0)+'<div>'+(cont?'Verder spelen':names[m])+'<small>'+(cont?names[m]+' · '+v.points.toLocaleString('nl')+' punten':desc[m])+'</small></div><span>›</span>'
+b.onclick=()=>{unlock();tone(660);home.hidden=true;$('main').hidden=false;if(cont)resume();else start(m);snapshot()}
+if(cont)b.className='continue'
+cards.append(b)}
+if(v)card(v.mode,true)
+for(let [label,ids] of [['Puzzels',[5,6,7]],['Arcade',[0,1,2,3,4]]]){
+let h=document.createElement('h3');h.textContent=label;cards.append(h);ids.forEach(m=>card(m))}
+}
+function finishRoute(){
+if(!drag)return
+let {i,moved}=drag;drag.moved=false;cancelDrag();if(moved)play(i,i,false,true)
+}
+function transport(e){
+let d=drag,s=d.s,r=d.rect
+let x=(e.clientX-r.left)/s,y=(e.clientY-r.top)/s
+let steps=Math.min(256,Math.ceil(Math.max(Math.abs(x-d.u),Math.abs(y-d.v))*5))||1
+for(let n=1;n<=steps;n++){
+let u=d.u+(x-d.u)*n/steps,v=d.v+(y-d.v)*n/steps
+let j=Math.floor(u)+8*Math.floor(v)
+if(u<0||u>=8||v<0||v>=8||j===d.i)continue
+if(mode===5){
+let i=d.i
+if(Math.max(Math.abs(X(j)-X(i)),Math.abs(Y(j)-Y(i)))>1)continue
+if(Math.abs(u-X(i)-.5)<.59&&Math.abs(v-Y(i)-.5)<.59)continue
+if(!d.moved){
+d.moved=true
+let bar=$('#bar');bar.hidden=false
+bar.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],8000)
+clock=setTimeout(finishRoute,8000)}
+flip(i,j);place(B[i].e,i);place(B[j].e,j)
+B[i].e.animate([{transform:'translate('+(X(j)-X(i))*100+'%,'+(Y(j)-Y(i))*100+'%)'},{transform:'none'}],95)
+d.i=j
+}else d.target=j
+}
+d.u=x;d.v=y
+B[d.i].e.style.transform='translate('+((x-X(d.i)-d.ox)*s)+'px,'+((y-Y(d.i)-d.oy)*s)+'px)'
+if(e.type!='pointerup')return
+if(mode===5)return finishRoute()
+let i=d.i,j=Math.floor(x)+8*Math.floor(y)
+cancelDrag()
+if(x<0||x>=8||y<0||y>=8||ice.has(j))return
+if(i!==j)return play(i,j)
+if(sel!=null&&sel!==i)return play(sel,i)
+let same=sel===i;clear();if(!same){sel=i;B[i].e.classList.add('sel')}
+}
+$('nav').innerHTML='<button id="back">‹ Hoofdmenu</button><button id="current" class="active"></button>'
+$('#back').onclick=lobby;$('#current').onclick=()=>$('#help').click()
+lobby()
 </script></html>
